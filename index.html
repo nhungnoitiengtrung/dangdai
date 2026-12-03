@@ -12,6 +12,12 @@
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Firebase App (the core Firebase SDK) is always required and must be listed first -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <!-- Add Firebase products that you want to use -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -481,7 +487,7 @@
     </div>
   </div>
 
-  <script type="module">
+  <script>
     /* ============================================================================
        1. CURRICULUM METADATA (ĐƯƠNG ĐẠI 1 — 15 BÀI)
        ============================================================================ */
@@ -1060,9 +1066,7 @@
     /* ============================================================================
        6. FIREBASE & LOCALSTORAGE PROFILE MANAGEMENT
        ============================================================================ */
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
+        
     const firebaseConfig = {
       apiKey: "AIzaSyDQb8QBIzUKb5A7kYT3kozruNHhxCCDaac",
       authDomain: "dangdai-leaderboard.firebaseapp.com",
@@ -1073,8 +1077,8 @@
       appId: "1:484614631645:web:b83f010d06315247536b34"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
     const STORAGE_PROFILE_KEY = 'dangdai1_student_profile_v2';
     let studentProfile = { name: '', className: '' };
@@ -1091,8 +1095,8 @@
         if (savedProfile) studentProfile = JSON.parse(savedProfile);
       } catch (e) {}
 
-      const leaderboardRef = ref(db, 'leaderboard');
-      onValue(leaderboardRef, (snapshot) => {
+      const leaderboardRef = db.ref('leaderboard');
+      leaderboardRef.on('value', (snapshot) => {
         leaderboardData = [];
         snapshot.forEach((childSnapshot) => {
             const item = childSnapshot.val();
@@ -1114,9 +1118,9 @@
     }
 
     function saveScoreRecord(record) {
-      const leaderboardRef = ref(db, 'leaderboard');
-      const newScoreRef = push(leaderboardRef);
-      set(newScoreRef, record);
+      const leaderboardRef = db.ref('leaderboard');
+      const newScoreRef = leaderboardRef.push();
+      newScoreRef.set(record);
     }
 
     function getBestScoreForUnit(unitId) {
@@ -1770,17 +1774,15 @@
 
     function exportLeaderboardCSV() {
       if (leaderboardData.length === 0) {
-        window.showToastHint('📭 Chưa có dữ liệu điểm để xuất file CSV!');
+        showToastHint('📭 Chưa có dữ liệu điểm để xuất file CSV!');
         return;
       }
-      let csv = '﻿Hạng,Tên Học Viên,Lớp / Ghi Chú,Bài Học (Unit),Chế Độ,Số Câu Đúng,Điểm (Thang 100),Ngày Làm Bài
-';
+      let csv = '\uFEFFHạng,Tên Học Viên,Lớp / Ghi Chú,Bài Học (Unit),Chế Độ,Số Câu Đúng,Điểm (Thang 100),Ngày Làm Bài\n';
       const sorted = [...leaderboardData].sort((a, b) => b.score - a.score);
       sorted.forEach((r, idx) => {
         const safeName = `"${String(r.name).replace(/"/g, '""')}"`;
         const safeClass = `"${String(r.className || '').replace(/"/g, '""')}"`;
-        csv += `${idx + 1},${safeName},${safeClass},Unit ${r.unit},${r.mode},${r.correct}/${r.total},${r.score},${r.date}
-`;
+        csv += `${idx + 1},${safeName},${safeClass},Unit ${r.unit},${r.mode},${r.correct}/${r.total},${r.score},${r.date}\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1828,8 +1830,8 @@
       if (!confirm('Bạn có chắc chắn muốn xóa kỷ lục điểm này không?')) return;
       const record = leaderboardData[index];
       if (record && record.firebaseId) {
-        const itemRef = ref(db, 'leaderboard/' + record.firebaseId);
-        remove(itemRef).then(() => {
+        const itemRef = db.ref('leaderboard/' + record.firebaseId);
+        itemRef.remove().then(() => {
             window.showToastHint('🗑️ Đã xóa điểm trên máy chủ thành công.');
         });
       }
@@ -1837,8 +1839,8 @@
 
     function confirmClearLeaderboard() {
       if (!confirm('⚠️ NGUY HIỂM: Bạn có chắc chắn muốn xóa TOÀN BỘ bảng xếp hạng trên Máy chủ? Hành động này không thể hoàn tác!')) return;
-      const leaderboardRef = ref(db, 'leaderboard');
-      remove(leaderboardRef).then(() => {
+      const leaderboardRef = db.ref('leaderboard');
+      leaderboardRef.remove().then(() => {
         window.showToastHint('🗑️ Đã xóa toàn bộ dữ liệu bảng xếp hạng trên máy chủ.');
       });
     }
