@@ -151,7 +151,7 @@
     <header id="top-header" class="hidden w-full glass-card rounded-3xl px-4 py-3 mb-5 flex flex-col md:flex-row justify-between items-center gap-3">
       <div class="flex items-center gap-3 cursor-pointer w-full md:w-auto justify-between md:justify-start" onclick="goHome()">
         <div class="flex items-center gap-3">
-          <img src="logonhungnoitiengtrung.jfif" alt="Nhung Nói Tiếng Trung" class="w-12 h-12 rounded-full border-2 border-white shadow-sm object-cover shrink-0">
+          <img src="Logo_NhungNoiTiengTrung_Transparent.png" alt="Nhung Nói Tiếng Trung" class="w-12 h-12 rounded-full border-2 border-white shadow-sm object-cover shrink-0">
           <div>
             <h1 class="font-extrabold text-plum text-base sm:text-lg leading-tight">Đấu Trường Đương Đại 1</h1>
             <p class="text-xs font-bold text-coral font-zh">Nhung nói tiếng Trung • 15 Bài × 40 Câu</p>
@@ -180,7 +180,7 @@
     <!-- SCREEN 1: WELCOME / LOGIN -->
     <div id="screen-login" class="screen active animate-pop my-auto mx-auto w-full max-w-md py-6">
       <div class="glass-card rounded-3xl p-7 sm:p-8 text-center border-4 border-white relative overflow-hidden">
-        <img src="logonhungnoitiengtrung.jfif" alt="Nhung Nói Tiếng Trung Logo" class="w-28 h-28 mx-auto mb-4 rounded-full border-4 border-white shadow-lg object-cover">
+        <img src="Logo_NhungNoiTiengTrung_Transparent.png" alt="Nhung Nói Tiếng Trung Logo" class="w-28 h-28 mx-auto mb-4 rounded-full border-4 border-white shadow-lg object-cover">
         
         <h2 class="text-2xl sm:text-3xl font-black text-plum mb-1">Chào Mừng Học Viên!</h2>
         <p class="text-xs sm:text-sm font-bold text-coral font-zh mb-5">Nhung nói tiếng Trung — 當代中文課程 第一冊</p>
@@ -419,18 +419,40 @@
             <option value="all">Tất cả 15 bài</option>
           </select>
           <button onclick="exportLeaderboardCSV()" class="btn-3d bg-mint text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-2xl flex items-center gap-1.5">
-            <span>📥</span> Xuất bảng điểm (.CSV)
+            <span>📥</span> CSV
+          </button>
+          <button onclick="toggleAdminPanel()" class="btn-3d bg-plum text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-2xl flex items-center gap-1.5">
+            <span>⚙️</span> Admin
           </button>
         </div>
       </div>
 
+      <!-- Admin Panel (Hidden by default) -->
+      <div id="admin-panel" class="hidden mb-4 p-4 glass-card bg-lavenderSoft/30 border-2 border-plum rounded-2xl animate-pop">
+        <h3 class="font-black text-plum mb-3 flex items-center gap-2"><span>🛡️</span> Quản Trị Hệ Thống (Admin)</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportLeaderboardJSON()" class="btn-3d bg-sky text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5">
+            <span>📥</span> Xuất File (.JSON)
+          </button>
+          <label class="btn-3d bg-butter text-amber-950 cursor-pointer font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5">
+            <span>📤</span> Nhập File (.JSON)
+            <input type="file" accept=".json" class="hidden" onchange="importLeaderboardJSON(event)">
+          </label>
+          <button onclick="confirmClearLeaderboard()" class="btn-3d bg-coral text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5">
+            <span>🗑️</span> Xóa Tất Cả Điểm
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-3 font-semibold italic">*Vì là Web HTML tĩnh, Admin có thể tải File Backup (.JSON) này gửi cho các bạn khác import vào để đồng bộ điểm chung nhé!</p>
+      </div>
+
       <div class="glass-card rounded-3xl p-4 sm:p-6 border-4 border-white">
-        <div class="grid grid-cols-12 text-xs font-extrabold text-slate-400 uppercase pb-3 border-b-2 border-gray-100 px-2">
+        <div class="grid grid-cols-12 text-xs font-extrabold text-slate-400 uppercase pb-3 border-b-2 border-gray-100 px-2 gap-1">
           <div class="col-span-2 sm:col-span-1 text-center">Hạng</div>
-          <div class="col-span-5 sm:col-span-4">Học viên</div>
+          <div class="col-span-4 sm:col-span-4">Học viên</div>
           <div class="hidden sm:block sm:col-span-3">Lớp / Ghi chú</div>
           <div class="col-span-3 sm:col-span-2 text-center">Bài học</div>
           <div class="col-span-2 text-right">Điểm</div>
+          <div class="col-span-1 text-center admin-col hidden">Xóa</div>
         </div>
 
         <div id="lb-rows" class="divide-y divide-gray-100 max-h-[58vh] overflow-y-auto mt-2">
@@ -1630,6 +1652,8 @@
     /* ============================================================================
        10. LEADERBOARD & CSV EXPORT
        ============================================================================ */
+    let isAdmin = false;
+
     function populateLeaderboardFilter() {
       const sel = document.getElementById('lb-unit-filter');
       UNITS_META.forEach(u => {
@@ -1645,7 +1669,10 @@
       const filterVal = document.getElementById('lb-unit-filter').value;
       container.innerHTML = '';
 
-      let rows = [...leaderboardData];
+      const adminCols = document.querySelectorAll('.admin-col');
+      adminCols.forEach(col => col.classList.toggle('hidden', !isAdmin));
+
+      let rows = leaderboardData.map((r, idx) => ({ ...r, originalIndex: idx }));
       if (filterVal !== 'all') {
         const uid = parseInt(filterVal, 10);
         rows = rows.filter(r => r.unit === uid);
@@ -1668,11 +1695,11 @@
         const isCurrentUser = r.name.toLowerCase() === studentProfile.name.toLowerCase();
 
         const row = document.createElement('div');
-        row.className = `grid grid-cols-12 items-center py-3 px-2 rounded-2xl text-xs sm:text-sm ${isCurrentUser ? 'bg-butterSoft/50 font-extrabold' : 'font-bold'}`;
+        row.className = `grid grid-cols-12 items-center py-3 px-2 rounded-2xl text-xs sm:text-sm gap-1 ${isCurrentUser ? 'bg-butterSoft/50 font-extrabold' : 'font-bold'}`;
 
         row.innerHTML = `
           <div class="col-span-2 sm:col-span-1 text-center font-black text-base">${rankBadge}</div>
-          <div class="col-span-5 sm:col-span-4 truncate pr-2 text-plum">
+          <div class="col-span-4 sm:col-span-4 truncate pr-2 text-plum">
             ${r.name}
             ${isCurrentUser ? '<span class="ml-1 text-[10px] bg-coral text-white px-1.5 py-0.5 rounded-full">Bạn</span>' : ''}
           </div>
@@ -1681,6 +1708,9 @@
             <span class="bg-skySoft text-sky-900 px-2.5 py-1 rounded-xl text-xs font-extrabold">Unit ${r.unit}</span>
           </div>
           <div class="col-span-2 text-right font-black text-base text-mint">${r.score}</div>
+          <div class="col-span-1 text-center admin-col ${isAdmin ? '' : 'hidden'}">
+            <button onclick="deleteScoreRecord(${r.originalIndex})" class="text-coral hover:text-red-700 font-black text-lg p-1" title="Xóa điểm này">🗑️</button>
+          </div>
         `;
         container.appendChild(row);
       });
@@ -1708,6 +1738,90 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    /* ADMIN FUNCTIONS */
+    async function hashPassword(password) {
+      const msgBuffer = new TextEncoder().encode(password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function toggleAdminPanel() {
+      if (!isAdmin) {
+        const pass = prompt('Vui lòng nhập mật khẩu Admin để quản lý điểm:');
+        if (pass === null) return; // Hủy nhập
+        
+        const hash = await hashPassword(pass);
+        const ADMIN_PASS_HASH = '757d29ac8d195e8a9cb60ca84a8817c044c98f4b12c53d099024ffdadc941934'; // SHA-256 của 'nabee'
+        
+        if (hash !== ADMIN_PASS_HASH) {
+          showToastHint('❌ Mật khẩu không chính xác!');
+          return;
+        }
+        isAdmin = true;
+        showToastHint('✅ Đã bật chế độ Admin!');
+      } else {
+        isAdmin = false;
+        showToastHint('🔒 Đã tắt chế độ Admin.');
+      }
+      document.getElementById('admin-panel').classList.toggle('hidden', !isAdmin);
+      renderLeaderboard();
+    }
+
+    function deleteScoreRecord(index) {
+      if (!confirm('Bạn có chắc chắn muốn xóa kỷ lục điểm này không?')) return;
+      leaderboardData.splice(index, 1);
+      try { localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(leaderboardData)); } catch (e) {}
+      renderLeaderboard();
+      showToastHint('🗑️ Đã xóa điểm thành công.');
+    }
+
+    function confirmClearLeaderboard() {
+      if (!confirm('⚠️ NGUY HIỂM: Bạn có chắc chắn muốn xóa TOÀN BỘ bảng xếp hạng? Hành động này không thể hoàn tác!')) return;
+      leaderboardData = [];
+      try { localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(leaderboardData)); } catch (e) {}
+      renderLeaderboard();
+      showToastHint('🗑️ Đã xóa toàn bộ dữ liệu bảng xếp hạng.');
+    }
+
+    function exportLeaderboardJSON() {
+      if (leaderboardData.length === 0) {
+        showToastHint('📭 Chưa có dữ liệu điểm để xuất!');
+        return;
+      }
+      const dataStr = JSON.stringify(leaderboardData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Leaderboard_NhungNoiTiengTrung_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToastHint('📥 Đã xuất file JSON thành công!');
+    }
+
+    function importLeaderboardJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const importedData = JSON.parse(e.target.result);
+          if (!Array.isArray(importedData)) throw new Error('Invalid Format');
+          leaderboardData = importedData;
+          try { localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(leaderboardData)); } catch (err) {}
+          renderLeaderboard();
+          showToastHint('📤 Đã nhập dữ liệu thành công!');
+        } catch (error) {
+          showToastHint('❌ File không hợp lệ hoặc bị lỗi định dạng!');
+        }
+        event.target.value = ''; // Reset input
+      };
+      reader.readAsText(file);
     }
 
     /* ============================================================================
