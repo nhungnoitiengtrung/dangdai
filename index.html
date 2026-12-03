@@ -10,10 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- Firebase Compat Libraries (For Vanilla JS) -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -434,10 +430,19 @@
       <!-- Admin Panel (Hidden by default) -->
       <div id="admin-panel" class="hidden mb-4 p-4 glass-card bg-lavenderSoft/30 border-2 border-plum rounded-2xl animate-pop">
         <h3 class="font-black text-plum mb-3 flex items-center gap-2"><span>🛡️</span> Quản Trị Hệ Thống (Admin)</h3>
-        <p class="text-xs text-slate-500 font-bold mb-3">Với Firebase, điểm số đã được tự động lưu trực tuyến. Tính năng Nhập/Xuất JSON không còn cần thiết, thay vào đó bạn có thể quản lý trực tiếp bằng nút Xoá bên cạnh mỗi học viên ở bảng dưới.</p>
-        <button onclick="confirmClearLeaderboard()" class="btn-3d bg-coral text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 w-fit">
-          <span>🗑️</span> Xóa Toàn Bộ Dữ Liệu Máy Chủ
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportLeaderboardJSON()" class="btn-3d bg-sky text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5">
+            <span>📥</span> Xuất File (.JSON)
+          </button>
+          <label class="btn-3d bg-butter text-amber-950 cursor-pointer font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5">
+            <span>📤</span> Nhập File (.JSON)
+            <input type="file" accept=".json" class="hidden" onchange="importLeaderboardJSON(event)">
+          </label>
+          <button onclick="confirmClearLeaderboard()" class="btn-3d bg-coral text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5">
+            <span>🗑️</span> Xóa Tất Cả Điểm
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-3 font-semibold italic">*Dữ liệu sẽ được xóa/đồng bộ trực tiếp trên máy chủ Firebase.</p>
       </div>
 
       <div class="glass-card rounded-3xl p-4 sm:p-6 border-4 border-white">
@@ -476,22 +481,7 @@
     </div>
   </div>
 
-  <script>
-    /* ============================================================================
-       0. FIREBASE INTEGRATION (REPLACING LOCALSTORAGE FOR LEADERBOARD)
-       ============================================================================ */
-    // Initialize Firebase
-    firebase.initializeApp({
-      apiKey: "AIzaSyDQb8QBIzUKb5A7kYT3kozruNHhxCCDaac",
-      authDomain: "dangdai-leaderboard.firebaseapp.com",
-      databaseURL: "https://dangdai-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "dangdai-leaderboard",
-      storageBucket: "dangdai-leaderboard.firebasestorage.app",
-      messagingSenderId: "484614631645",
-      appId: "1:484614631645:web:b83f010d06315247536b34"
-    });
-    const db = firebase.database();
-
+  <script type="module">
     /* ============================================================================
        1. CURRICULUM METADATA (ĐƯƠNG ĐẠI 1 — 15 BÀI)
        ============================================================================ */
@@ -533,7 +523,7 @@
       '虽':'雖','然':'然','可':'可','是':'是','再':'再','吧':'吧','儿':'兒','会':'會','做':'做',
       '校':'校','在':'在','山':'山','上':'上','前':'前','后':'後','左':'左','右':'右','旁':'旁',
       '边':'邊','对':'對','里':'裡','面':'面','离':'離','远':'遠','近':'近','怎':'怎','走':'走',
-      '图':'圖','馆':'館','邮':'郵','局':'局','银':'銀','行':'行','宿':'宿','舍':'舍','楼':'樓',
+      '图':'圖','馆':'馆','邮':'郵','局':'局','银':'銀','行':'行','宿':'宿','舍':'舍','楼':'樓',
       '早':'早','九':'九','课':'課','从':'從','到':'到','以':'以','每':'每','天':'天','午':'午',
       '晚':'晚','钟':'鐘','头':'頭','分':'分','半':'半','差':'差','刻':'刻','比':'比','赛':'賽',
       '坐':'坐','计':'計','程':'程','车':'車','来':'來','骑':'騎','开':'開','路':'路','较':'較',
@@ -548,7 +538,7 @@
       '易':'易','进':'進','步':'步','练':'練','习':'習','复':'複','生':'生','词':'詞','语':'語',
       '法':'法','发':'發','音':'音','声':'聲','调':'調','拼':'拼','快':'快','乐':'樂','就':'就',
       '样':'樣','应':'應','该':'該','礼':'禮','物':'物','蛋':'蛋','糕':'糕','卡':'卡','片':'片',
-      '祝':'祝','贺':'賀','岁':'歲','长':'长','大':'大','气':'氣','热':'熱','冷':'冷','凉':'涼',
+      '祝':'祝','贺':'賀','岁':'歲','长':'長','大':'大','气':'氣','热':'熱','冷':'冷','凉':'涼',
       '暖':'暖','春':'春','夏':'夏','秋':'秋','冬':'冬','穿':'穿','衣':'衣','裙':'裙','裤':'褲',
       '鞋':'鞋','帽':'帽','雨':'雨','伞':'傘','风':'風','雪':'雪','更':'更','但':'但','预':'預',
       '报':'報','舒':'舒','病':'病','药':'藥','打':'打','针':'針','把':'把','别':'別','头':'頭',
@@ -1068,12 +1058,32 @@
     }
 
     /* ============================================================================
-       6. LOCALSTORAGE PROFILE & LEADERBOARD MANAGEMENT (FIREBASE CONNECTED)
+       6. FIREBASE & LOCALSTORAGE PROFILE MANAGEMENT
        ============================================================================ */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue, push, set, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQb8QBIzUKb5A7kYT3kozruNHhxCCDaac",
+      authDomain: "dangdai-leaderboard.firebaseapp.com",
+      databaseURL: "https://dangdai-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "dangdai-leaderboard",
+      storageBucket: "dangdai-leaderboard.firebasestorage.app",
+      messagingSenderId: "484614631645",
+      appId: "1:484614631645:web:b83f010d06315247536b34"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
     const STORAGE_PROFILE_KEY = 'dangdai1_student_profile_v2';
-    
     let studentProfile = { name: '', className: '' };
     let leaderboardData = [];
+
+    // Make functions globally accessible so HTML onclick handlers can find them
+    window.renderLeaderboard = renderLeaderboard;
+    window.deleteScoreRecord = deleteScoreRecord;
+    window.confirmClearLeaderboard = confirmClearLeaderboard;
 
     function loadStorage() {
       try {
@@ -1081,20 +1091,20 @@
         if (savedProfile) studentProfile = JSON.parse(savedProfile);
       } catch (e) {}
 
-      // Fetch leaderboard from Firebase
-      db.ref('leaderboard').on('value', (snapshot) => {
+      const leaderboardRef = ref(db, 'leaderboard');
+      onValue(leaderboardRef, (snapshot) => {
         leaderboardData = [];
         snapshot.forEach((childSnapshot) => {
-          const item = childSnapshot.val();
-          item.firebaseId = childSnapshot.key;
-          leaderboardData.push(item);
+            const item = childSnapshot.val();
+            item.firebaseId = childSnapshot.key;
+            leaderboardData.push(item);
         });
         
         if (document.getElementById('screen-leaderboard').classList.contains('active')) {
-          renderLeaderboard();
+            renderLeaderboard();
         }
         if (document.getElementById('screen-home').classList.contains('active')) {
-          renderUnitsGrid();
+            renderUnitsGrid();
         }
       });
     }
@@ -1104,12 +1114,13 @@
     }
 
     function saveScoreRecord(record) {
-      // Push record to Firebase Realtime Database
-      db.ref('leaderboard').push(record);
+      const leaderboardRef = ref(db, 'leaderboard');
+      const newScoreRef = push(leaderboardRef);
+      set(newScoreRef, record);
     }
 
     function getBestScoreForUnit(unitId) {
-      const matches = leaderboardData.filter(r => r.unit === unitId && r.name.toLowerCase() === studentProfile.name.toLowerCase());
+      const matches = leaderboardData.filter(r => parseInt(r.unit, 10) === parseInt(unitId, 10) && r.name.toLowerCase() === studentProfile.name.toLowerCase());
       if (matches.length === 0) return null;
       return Math.max(...matches.map(m => m.score));
     }
@@ -1117,6 +1128,11 @@
     /* ============================================================================
        7. NAVIGATION & HOME GRID
        ============================================================================ */
+    window.showScreen = showScreen;
+    window.goHome = goHome;
+    window.handleLogin = handleLogin;
+    window.openUnitMenu = openUnitMenu;
+
     function showScreen(screenId) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       document.getElementById('screen-' + screenId).classList.add('active');
@@ -1216,6 +1232,12 @@
     /* ============================================================================
        8. TWO-STAGE QUIZ ENGINE
        ============================================================================ */
+    window.startQuiz = startQuiz;
+    window.confirmQuitQuiz = confirmQuitQuiz;
+    window.playCurrentAudio = playCurrentAudio;
+    window.handlePrimaryAction = handlePrimaryAction;
+    window.speakText = speakText;
+    
     window.quizState = {
       unitId: 1, mode: 'full', questions: [], index: 0, correctCount: 0,
       stage: 'answering', selectedOption: null, orderIndices: [], shuffledParts: []
@@ -1370,8 +1392,7 @@
         chipBtn.textContent = chipText;
         chipBtn.onclick = () => {
           if (window.quizState.stage !== 'answering') return;
-          input.value = chipText; // Override instead of append to prevent trailing spaces issue
-          // Trigger primary action safely if user wants to double tap
+          input.value = chipText;
         };
         chipsRow.appendChild(chipBtn);
       });
@@ -1393,10 +1414,13 @@
       const ctrlRow = document.createElement('div');
       ctrlRow.className = 'flex justify-end gap-2 mt-2';
       ctrlRow.innerHTML = `
-        <button type="button" onclick="undoLastOrderChip()" class="text-xs font-extrabold text-indigo-700 bg-lavenderSoft hover:bg-lavender hover:text-white px-3 py-1.5 rounded-xl transition">⌫ Bỏ từ cuối</button>
-        <button type="button" onclick="clearAllOrderChips()" class="text-xs font-extrabold text-slate-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-xl transition">🔄 Xếp lại</button>
+        <button type="button" id="undoChipBtn" class="text-xs font-extrabold text-indigo-700 bg-lavenderSoft hover:bg-lavender hover:text-white px-3 py-1.5 rounded-xl transition">⌫ Bỏ từ cuối</button>
+        <button type="button" id="clearAllChipsBtn" class="text-xs font-extrabold text-slate-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-xl transition">🔄 Xếp lại</button>
       `;
       container.appendChild(ctrlRow);
+
+      document.getElementById('undoChipBtn').onclick = undoLastOrderChip;
+      document.getElementById('clearAllChipsBtn').onclick = clearAllOrderChips;
 
       const poolBox = document.createElement('div');
       poolBox.id = 'order-source-pool';
@@ -1496,7 +1520,7 @@
         userRaw = st.selectedOption;
       } else if (q.type === 'fill') {
         const inp = document.getElementById('fill-answer-input');
-        userRaw = inp ? inp.value : ''; // Capture exactly what is typed
+        userRaw = inp ? inp.value : '';
         if (!userRaw.trim()) {
           shakeButton();
           showToastHint('⚠️ Hãy nhập chữ Hán hoặc bấm chọn thẻ gợi ý bên dưới!');
@@ -1512,7 +1536,6 @@
         userRaw = st.orderIndices.map(sIdx => st.shuffledParts[sIdx].text).join('');
       }
 
-      // Fix: Normalize answer reliably without getting stuck
       const normUser = normalizeAnswer(userRaw);
       const normKey = normalizeAnswer(q.answerKey);
       const isCorrect = (normUser === normKey);
@@ -1656,7 +1679,8 @@
       setTimeout(() => btn.style.transform = 'translateX(0)', 140);
     }
 
-    function showToastHint(msg) {
+    window.toastTimer = null;
+    window.showToastHint = function(msg) {
       let toast = document.getElementById('kawaii-toast');
       if (!toast) {
         toast = document.createElement('div');
@@ -1674,6 +1698,13 @@
        10. LEADERBOARD & CSV EXPORT
        ============================================================================ */
     let isAdmin = false;
+    window.renderLeaderboard = renderLeaderboard;
+    window.exportLeaderboardCSV = exportLeaderboardCSV;
+    window.toggleAdminPanel = toggleAdminPanel;
+    window.deleteScoreRecord = deleteScoreRecord;
+    window.confirmClearLeaderboard = confirmClearLeaderboard;
+    window.exportLeaderboardJSON = exportLeaderboardJSON;
+    window.importLeaderboardJSON = importLeaderboardJSON;
 
     function populateLeaderboardFilter() {
       const sel = document.getElementById('lb-unit-filter');
@@ -1696,7 +1727,7 @@
       let rows = leaderboardData.map((r, idx) => ({ ...r, originalIndex: idx }));
       if (filterVal !== 'all') {
         const uid = parseInt(filterVal, 10);
-        rows = rows.filter(r => r.unit === uid);
+        rows = rows.filter(r => parseInt(r.unit, 10) === uid);
       }
 
       if (rows.length === 0) {
@@ -1739,15 +1770,17 @@
 
     function exportLeaderboardCSV() {
       if (leaderboardData.length === 0) {
-        showToastHint('📭 Chưa có dữ liệu điểm để xuất file CSV!');
+        window.showToastHint('📭 Chưa có dữ liệu điểm để xuất file CSV!');
         return;
       }
-      let csv = '\uFEFFHạng,Tên Học Viên,Lớp / Ghi Chú,Bài Học (Unit),Chế Độ,Số Câu Đúng,Điểm (Thang 100),Ngày Làm Bài\n';
+      let csv = '﻿Hạng,Tên Học Viên,Lớp / Ghi Chú,Bài Học (Unit),Chế Độ,Số Câu Đúng,Điểm (Thang 100),Ngày Làm Bài
+';
       const sorted = [...leaderboardData].sort((a, b) => b.score - a.score);
       sorted.forEach((r, idx) => {
         const safeName = `"${String(r.name).replace(/"/g, '""')}"`;
         const safeClass = `"${String(r.className || '').replace(/"/g, '""')}"`;
-        csv += `${idx + 1},${safeName},${safeClass},Unit ${r.unit},${r.mode},${r.correct}/${r.total},${r.score},${r.date}\n`;
+        csv += `${idx + 1},${safeName},${safeClass},Unit ${r.unit},${r.mode},${r.correct}/${r.total},${r.score},${r.date}
+`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1761,7 +1794,7 @@
       URL.revokeObjectURL(url);
     }
 
-    /* ADMIN FUNCTIONS (FIREBASE CONNECTED) */
+    /* ADMIN FUNCTIONS */
     async function hashPassword(password) {
       const msgBuffer = new TextEncoder().encode(password);
       const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -1772,45 +1805,93 @@
     async function toggleAdminPanel() {
       if (!isAdmin) {
         const pass = prompt('Vui lòng nhập mật khẩu Admin để quản lý điểm:');
-        if (pass === null) return; // Hủy nhập
+        if (pass === null) return;
         
         const hash = await hashPassword(pass);
         const ADMIN_PASS_HASH = '757d29ac8d195e8a9cb60ca84a8817c044c98f4b12c53d099024ffdadc941934'; // SHA-256 của 'nabee'
         
         if (hash !== ADMIN_PASS_HASH) {
-          showToastHint('❌ Mật khẩu không chính xác!');
+          window.showToastHint('❌ Mật khẩu không chính xác!');
           return;
         }
         isAdmin = true;
-        showToastHint('✅ Đã bật chế độ Admin!');
+        window.showToastHint('✅ Đã bật chế độ Admin!');
       } else {
         isAdmin = false;
-        showToastHint('🔒 Đã tắt chế độ Admin.');
+        window.showToastHint('🔒 Đã tắt chế độ Admin.');
       }
       document.getElementById('admin-panel').classList.toggle('hidden', !isAdmin);
       renderLeaderboard();
     }
 
     function deleteScoreRecord(index) {
-      if (!confirm('Bạn có chắc chắn muốn xóa kỷ lục điểm này trên toàn bộ hệ thống không?')) return;
+      if (!confirm('Bạn có chắc chắn muốn xóa kỷ lục điểm này không?')) return;
       const record = leaderboardData[index];
       if (record && record.firebaseId) {
-        db.ref('leaderboard/' + record.firebaseId).remove().then(() => {
-          showToastHint('🗑️ Đã xóa điểm thành công.');
+        const itemRef = ref(db, 'leaderboard/' + record.firebaseId);
+        remove(itemRef).then(() => {
+            window.showToastHint('🗑️ Đã xóa điểm trên máy chủ thành công.');
         });
       }
     }
 
     function confirmClearLeaderboard() {
-      if (!confirm('⚠️ NGUY HIỂM: Bạn có chắc chắn muốn xóa TOÀN BỘ bảng xếp hạng trên Server? Hành động này không thể hoàn tác!')) return;
-      db.ref('leaderboard').remove().then(() => {
-         showToastHint('🗑️ Đã xóa toàn bộ dữ liệu bảng xếp hạng.');
+      if (!confirm('⚠️ NGUY HIỂM: Bạn có chắc chắn muốn xóa TOÀN BỘ bảng xếp hạng trên Máy chủ? Hành động này không thể hoàn tác!')) return;
+      const leaderboardRef = ref(db, 'leaderboard');
+      remove(leaderboardRef).then(() => {
+        window.showToastHint('🗑️ Đã xóa toàn bộ dữ liệu bảng xếp hạng trên máy chủ.');
       });
+    }
+
+    function exportLeaderboardJSON() {
+      if (leaderboardData.length === 0) {
+        window.showToastHint('📭 Chưa có dữ liệu điểm để xuất!');
+        return;
+      }
+      const dataStr = JSON.stringify(leaderboardData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Leaderboard_NhungNoiTiengTrung_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.showToastHint('📥 Đã xuất file JSON thành công!');
+    }
+
+    function importLeaderboardJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const importedData = JSON.parse(e.target.result);
+          if (!Array.isArray(importedData)) throw new Error('Invalid Format');
+          // Optional: bulk push to firebase instead of direct set, 
+          // or just warn the admin this might overwrite.
+          // Since Firebase is active, we should push each item.
+          importedData.forEach(item => {
+             delete item.firebaseId; // remove old IDs
+             saveScoreRecord(item);
+          });
+          window.showToastHint('📤 Đã đẩy dữ liệu nhập lên Máy chủ thành công!');
+        } catch (error) {
+          window.showToastHint('❌ File không hợp lệ hoặc bị lỗi định dạng!');
+        }
+        event.target.value = ''; // Reset input
+      };
+      reader.readAsText(file);
     }
 
     /* ============================================================================
        11. MODAL & CONFETTI
        ============================================================================ */
+    window.openProfileModal = openProfileModal;
+    window.closeModal = closeModal;
+    window.saveModalProfile = saveModalProfile;
+
     function showModal(icon, title, desc, actionsHtml, showProfileFields = false) {
       document.getElementById('modal-icon').textContent = icon;
       document.getElementById('modal-title').textContent = title;
